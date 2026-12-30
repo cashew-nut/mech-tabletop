@@ -63,6 +63,20 @@ Units are print mm (1.5x). Forward is -Y, the walker's left is +X. Each part is 
 components under it. Components overlap inside a part and still need a union before printing. The stance is wider than the
 `covenant/titan` joints in `data/model-kit.json`; those must be retuned when it goes into the game.
 
+## The game's copies (`game.py`)
+
+`game.bake_part(name, OUT)`, `game.bake_item(name, OUT)` and `game.bake_rack(OUT)` make a light copy of each piece: decimated to the
+game's budgets, unwrapped, with colour, roughness, metal, glow, normals and occlusion baked from the full-detail one, in kit mm on
+its kit joint. Then, from the repo root:
+
+```sh
+node scripts/publish-knight.mjs OUT      # into apps/web/public/parts and the manifest; prints the compress line to run next
+node scripts/item-bounds.mjs
+```
+
+The relics bring their own bent forearm (the game body's arm hangs straight), so they take the elbow and hide the forearm and hand.
+Their flames are a mesh with the material `fx_fire`, which `apps/web/src/model/fire.ts` animates.
+
 ## Legendary relics (`relics.py`)
 
 One-off weapons with their own geometry and fire, for card tier 5. Covenant only, like every Covenant weapon.

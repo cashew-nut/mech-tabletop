@@ -11,7 +11,7 @@ import examples from '../../../../data/lances/examples.json';
 const EXAMPLE = Object.fromEntries((examples.lances as LanceInput[]).reverse().map((l) => [l.faction, l]));
 // What to show instead of each example walker: the Meshy-built classes first, then the older ones.
 const SHOW: Record<string, Array<[string, Record<string, string[]>]>> = {
-  covenant: [['paladin', { armLeft: ['lance'], armRight: ['lance'] }], ['paladin', { armLeft: ['lance'] }], ['lancer', { armLeft: ['lance'] }]],
+  covenant: [['paladin', { armLeft: ['evensong'], armRight: ['dies-irae'] }], ['paladin', { armLeft: ['lance'] }], ['lancer', { armLeft: ['lance'] }]],
   foundries: [['brute', { armLeft: ['rocket-pod'], armRight: ['autocannon'] }], ['brute', { armRight: ['autocannon'] }], ['scavenger', { armRight: ['autocannon'] }]],
   reliquary: [['seer', { armRight: ['arc-cannon'] }], ['seer', { armRight: ['arc-cannon'] }], ['wraith', { armRight: ['kinetic-claws'] }]],
 };

@@ -17,6 +17,9 @@ type PartBuilder = (p: Palette) => THREE.Object3D;
 
 /** Meshes for each item, built at Scout scale and pointing forward. */
 export const PARTS: Record<string, PartBuilder> = {
+  // The relics only exist as Blender models; until those load, a blade and a gun stand in for them.
+  evensong: (p) => PARTS.lance(p),
+  'dies-irae': (p) => PARTS['carapace-gun'](p),
   // ------------------------------------------------ weapons
   autocannon: (p) =>
     group(

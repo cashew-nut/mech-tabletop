@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
+import { withoutFire } from './fire';
 
 function save(data: BlobPart, type: string, filename: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -17,7 +18,7 @@ const slug = (name: string) => name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() |
 /** Binary STL in millimetres, Z up as slicers expect. */
 export function stlBytes(model: THREE.Object3D): DataView {
   const wrapper = new THREE.Group();
-  const copy = model.clone(true);
+  const copy = withoutFire(model);
   wrapper.add(copy);
   wrapper.rotation.x = Math.PI / 2; // three.js is Y up; slicers are Z up
   wrapper.updateMatrixWorld(true);
@@ -42,6 +43,6 @@ export function exportStl(model: THREE.Object3D, name: string) {
 }
 
 export async function exportGlb(model: THREE.Object3D, name: string) {
-  const data = (await new GLTFExporter().parseAsync(model, { binary: true })) as ArrayBuffer;
+  const data = (await new GLTFExporter().parseAsync(withoutFire(model), { binary: true })) as ArrayBuffer;
   save(data, 'model/gltf-binary', `${slug(name)}.glb`);
 }

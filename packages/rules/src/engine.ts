@@ -494,12 +494,28 @@ function doWalkerAction(ctx: Ctx, w: WalkerState, a: Activation, action: Exclude
       const backstab = def.tags?.includes('backstab') && arcOf(t.pos, t.facing, w.pos) === 'rear';
       const rolls = rollAttack(ctx, w, p.dice, p.tn, backstab ? 5 : (def.weapon!.critOn ?? 6));
       const melee = def.weapon!.range === 'melee';
+      const lost = t.destroyedLocations.length;
       resolveHits(ctx, w, t, rolls, {
         damage: def.weapon!.damage + (melee && w.trait === 'brawler' ? 1 : 0),
         pierce: def.weapon!.pierce ?? 0,
         overpressure: def.tags?.includes('overpressure') ? 1 : 0,
         drain: def.tags?.includes('drain') ? 1 : 0,
       });
+      // Reap (Evensong): cutting a location off, or the whole walker down, carries the swing on into one more adjacent enemy.
+      if (def.tags?.includes('reap') && (t.destroyed || t.destroyedLocations.length > lost)) {
+        const next = aliveWalkers(state)
+          .filter((o) => o.side !== w.side && o.id !== t.id && distance(o.pos, w.pos) === 1)
+          .sort((x, y) => x.structure.core - y.structure.core || (x.id < y.id ? -1 : 1))[0];
+        if (next) {
+          emit('fire', `Reap: ${def.name} swings on into ${next.name} (${p.dice} dice, TN ${p.tn}).`, { walkerId: w.id, targetId: next.id, itemId: def.id });
+          resolveHits(ctx, w, next, rollAttack(ctx, w, p.dice, p.tn, def.weapon!.critOn ?? 6), {
+            damage: def.weapon!.damage + (melee && w.trait === 'brawler' ? 1 : 0),
+            pierce: def.weapon!.pierce ?? 0,
+            overpressure: 0,
+            drain: 0,
+          });
+        }
+      }
       if (def.tags?.includes('push') && rolls.some((r) => r.hit) && !t.destroyed) push(ctx, w, t);
       if (def.tags?.includes('blast')) {
         for (const other of aliveWalkers(state)) {

@@ -73,8 +73,9 @@ describe('equipment fit', () => {
     expect(names(planLocation('seer', 'armLeft', ['arc-cannon'], [true]))).toEqual(['wrist-socket:L']);
     const socket = hardpoint('seer', 'wrist-socket')!;
     expect([socket.joint, socket.offset, socket.hides]).toEqual(['wrist', [0, 0, 0], ['hand']]);
-    // other classes keep the tuned numbered grip for their own items, and shared items stay in the grip
-    expect(names(planLocation('paladin', 'armLeft', ['lance'], [true]))).toEqual(['grip-native:L']);
+    // the refined Paladin's Siege Blade plugs into the wrist the same way, and its relics bring their own forearm; shared items stay in the grip
+    expect(names(planLocation('paladin', 'armLeft', ['lance'], [true]))).toEqual(['wrist-socket:L']);
+    for (const id of ['evensong', 'dies-irae']) expect(names(planLocation('paladin', 'armRight', [id], [true])), id).toEqual(['forearm-gun:R']);
     expect(names(planLocation('seer', 'armLeft', ['kinetic-claws'], [false]))).toEqual(['grip:L']);
   });
 
@@ -91,9 +92,9 @@ describe('equipment fit', () => {
 
   it('lets the Paladin\'s own shield plug into its numbered mount, and sits its rack and gun pods on the shoulder of their arm', () => {
     expect(FIT.items['kinetic-shield'].nativeMount).toBe(true);
-    // arm weapons: the Paladin's and the Sentinel's own pods go through the shoulder hardpoint, not a numbered mount
-    for (const cls of ['paladin', 'sentinel'])
-      expect(names(planLocation(cls, 'armRight', ['missile-rack'], [true])), cls).toEqual(['shoulder-top:R']);
+    // arm weapons: the Sentinel's own pod goes on the shoulder armour, the refined Paladin's in the socket behind it
+    expect(names(planLocation('sentinel', 'armRight', ['missile-rack'], [true]))).toEqual(['shoulder-top:R']);
+    expect(names(planLocation('paladin', 'armRight', ['missile-rack'], [true]))).toEqual(['shoulder-socket:R']);
     expect(planLocation('paladin', 'armLeft', ['kinetic-shield'], [true])).toEqual([null]);
     // the faction's shared copy still goes through the hardpoints
     expect(names(planLocation('paladin', 'armLeft', ['kinetic-shield'], [false]))).toEqual(['bracer:L']);

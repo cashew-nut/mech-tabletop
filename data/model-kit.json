@@ -1133,6 +1133,18 @@
           "forearm",
           "hand"
         ]
+      },
+      "shoulder-socket": {
+        "joint": "chest",
+        "offset": [
+          0.10738,
+          0.19194,
+          -0.05369
+        ],
+        "side": "loc",
+        "blocks": [
+          "shoulder-top"
+        ]
       }
     },
     "overrides": {
@@ -1142,7 +1154,8 @@
             0.0,
             -0.05,
             0.17
-          ]
+          ],
+          "nativeAs": "wrist-socket"
         },
         "chest-front": {
           "offset": [
@@ -1397,7 +1410,11 @@
             "nativeMount": false
           },
           "paladin": {
-            "nativeMount": false
+            "nativeMount": false,
+            "arm": [
+              "shoulder-socket"
+            ],
+            "pose": {}
           }
         }
       },
@@ -1561,6 +1578,16 @@
         ]
       },
       "shell-arm": {
+        "arm": [
+          "forearm-gun"
+        ]
+      },
+      "evensong": {
+        "arm": [
+          "forearm-gun"
+        ]
+      },
+      "dies-irae": {
         "arm": [
           "forearm-gun"
         ]
