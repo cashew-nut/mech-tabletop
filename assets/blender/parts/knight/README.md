@@ -19,7 +19,22 @@ arm_v3.fit("siege_blade")                     # or "hand", "lance"; bend= and ga
 run.clashes(col="ARM_V3"); run.closed("ARM_V3")
 ```
 
-`paladin_refine.blend` holds all of this with the sources (34 MB, git-ignored, on Luke's Mac).
+`body_v3.py` does the rest of the walker the same way: L sockets on both shoulders (at 8.0, 4.0, 77.8, the seat the fitted game
+items already use), the old missile pod as the Missile Rack on an L plug, a modelled faceplate in the old hood, and the right
+shoulder's long cape hung outside the arm (it used to pass through it). Pictures: `docs/paladin-v2/refined.jpg`, `refined-loadouts.jpg`.
+
+```python
+import body_v3
+refine.load("<folder>", ("torso_hardpoints", "back", "helm", "pauldron", "pauldron_r", "pelvis", "pod", "thigh", "shin", "foot"))
+body_v3.body()                                # torso_hardpoints is under items/stl/ in the library
+body_v3.fit("lance", "siege_blade", ("missile_rack", None), bend=(40, 0))
+body_v3.fit(gap=0.03); body_v3.touching()     # {} when no two parts touch; touching(True) lists the nested joints
+```
+
+Checked with `touching()`, both racks on: blade/hand, hand/lance and lance/blade (left/right) are clear at 0, 30 and 45 degrees of
+bend. At 60 the forearm or lance meets the left shoulder armour. About 2.4 million faces: the game needs a lighter version. Not printed.
+
+`paladin_refine.blend` holds all of this with the sources (about 100 MB, git-ignored, on Luke's Mac).
 
 ## The blockout
 
@@ -29,7 +44,7 @@ run.clashes(col="ARM_V3"); run.closed("ARM_V3")
 | `connector.py` | the socket and the plug, sizes H and L |
 | `paladin_v2.py` | the walker and its items, one function per part |
 | `run.py` | scene, loadouts, renders, checks |
-| `refine.py`, `arm_v3.py` | refining the existing model |
+| `refine.py`, `arm_v3.py`, `body_v3.py` | refining the existing model |
 | `paladin_v2.blend` | the blockout, saved from Blender |
 
 It runs inside an open Blender (5.3), so the build can be watched:
