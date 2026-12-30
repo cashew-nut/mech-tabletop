@@ -97,7 +97,7 @@ export class WalkerLibrary {
         return cm;
       };
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(clone) : clone(mesh.material);
-      mesh.castShadow = true;
+      mesh.castShadow = !mesh.userData.fx; // a relic's flames throw no shadow
       mesh.receiveShadow = true;
     });
     model.scale.setScalar(BOARD_UNITS_PER_MM);

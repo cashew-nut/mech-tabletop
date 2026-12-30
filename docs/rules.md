@@ -310,6 +310,8 @@ the Trial ends at once and the other side wins.
 | Covenant | Siege Blade (id `lance`) | Arm | 1 | 1 | 10 | Melee | 2 | 3 | **Charge:** +1 die if this war-walker has moved 2 or more hexes this activation. |
 | Covenant | Carapace Gun | Arm | 1 | 2 | 5 | Medium | 2 | 2 | Pierce 1. No ammo. |
 | Covenant | Missile Rack | Core | 2 | 1 | 6 | Long | 5 | 1 | Indirect. Ammo 4. |
+| Covenant (Paladin only) | Evensong | Arm | 2 | 2 | 14 | Melee | 3 | 3 | Legendary Relic, one per war-walker. **Reap:** if this attack destroys a location or the target, attack one other adjacent enemy. |
+| Covenant (Paladin only) | Dies Irae | Arm | 2 | 3 | 12 | Medium | 5 | 1 | Legendary Relic, one per war-walker. Pierce 2. **Five Pipes:** each hit adds 1 Overpressure. No ammo. |
 | Foundries | Autocannon | Arm | 1 | 1 | 3 | Medium | 3 | 1 | Ammo 6. |
 | Foundries | Rail Cannon | Arm | 2 | 2 | 7 | Long | 1 | 4 | Pierce 2. +2 TN instead of +1 after moving. |
 | Foundries | Rocket Pod | Arm | 2 | 2 | 4 | Long | 2 | 2 | Blast. Minimum range 4. |

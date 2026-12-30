@@ -80,6 +80,58 @@
       "rules": "Indirect. Arm weapon."
     },
     {
+      "id": "evensong",
+      "name": "Evensong",
+      "faction": "covenant",
+      "chassis": [
+        "paladin"
+      ],
+      "category": "weapon",
+      "mount": [
+        "arm"
+      ],
+      "slots": 2,
+      "pressure": 2,
+      "points": 14,
+      "maxPerWalker": 1,
+      "weapon": {
+        "dice": 3,
+        "damage": 3,
+        "range": "melee"
+      },
+      "tags": [
+        "reap"
+      ],
+      "rules": "Legendary Relic. Reap: if this attack destroys a location or the target, attack one other adjacent enemy."
+    },
+    {
+      "id": "dies-irae",
+      "name": "Dies Irae",
+      "faction": "covenant",
+      "chassis": [
+        "paladin"
+      ],
+      "category": "weapon",
+      "mount": [
+        "arm"
+      ],
+      "slots": 2,
+      "pressure": 3,
+      "points": 12,
+      "maxPerWalker": 1,
+      "weapon": {
+        "dice": 5,
+        "damage": 1,
+        "range": "medium",
+        "pierce": 2
+      },
+      "tags": [
+        "pierce",
+        "overpressure"
+      ],
+      "rules": "Legendary Relic. Pierce 2. Five Pipes: each hit adds 1 Overpressure to the target. No ammo."
+    },
+    {
       "id": "autocannon",
       "name": "Autocannon",
       "faction": "foundries",

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { LOCATIONS, getChassis, getEquipment, type Location, type WalkerInput } from '@brass-charter/rules';
+import { kindle } from './fire';
 import { bake } from './kit';
 import { FIT, fitClass, hardpoint, isCardOnly, itemModelClasses, nudgeOf, planLocation, pivotOf, poseOf, type Placement } from './fit';
 import { itemPartName, kitCandidates, planKit } from './kitparts';
@@ -314,7 +315,10 @@ export function buildWalkerModel(walker: WalkerInput, hullColour: string, lib: P
       const fromLib = libName ? lib!.items.get(libName) : undefined;
       const make = () => {
         const part = fromLib ? fromLib.clone(true) : bake(PARTS[id]?.(palette) ?? new THREE.Group());
-        if (fromLib) repaint(part, palette);
+        if (fromLib) {
+          repaint(part, palette);
+          kindle(part);
+        }
         part.name = `part_${id}`;
         return part;
       };

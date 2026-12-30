@@ -43,6 +43,33 @@ describe('faction weapons', () => {
     expect(crits(0)).toBeGreaterThan(crits(3) * 1.5);
   });
 
+  it('carries Evensong into a second adjacent enemy only when it cuts something off', () => {
+    let reaped = 0;
+    let held = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = duel(
+        [walker('Knight', 'paladin', { armLeft: ['evensong'] }), walker('F1', 'lancer'), walker('F2', 'lancer')],
+        [walker('Target', 'scavenger'), walker('Beside', 'scavenger'), walker('Far', 'scavenger')],
+        [
+          [{ col: 4, row: 6, facing: 0 }, { col: 0, row: 0 }, { col: 1, row: 0 }],
+          [{ col: 5, row: 6, facing: 3 }, { col: 4, row: 5 }, { col: 15, row: 11 }],
+        ],
+        seed,
+      );
+      const on = act(s, { type: 'activate', walkerId: 's0w0' });
+      const { state, events } = applyAction(on, { type: 'fire', itemUid: getWalker(on, 's0w0').items[0].uid, targetId: 's1w0' });
+      const t = getWalker(state, 's1w0');
+      const swings = events.filter((e) => e.type === 'fire').map((e) => e.targetId);
+      const cut = t.destroyed || t.destroyedLocations.length > 0;
+      expect(swings).toEqual(cut ? ['s1w0', 's1w1'] : ['s1w0']);
+      if (cut) reaped++;
+      else held++;
+      expect(getWalker(state, 's1w2').armour).toEqual(getWalker(on, 's1w2').armour);
+    }
+    expect(reaped).toBeGreaterThan(0);
+    expect(held).toBeGreaterThan(0);
+  });
+
   it('fires the Carapace Gun from the arm', () => {
     const s = melee(walker('Warden', 'sentinel', { armLeft: ['carapace-gun'] }), 'lancer', 3);
     const gun = getWalker(s, 's0w0').items[0];
