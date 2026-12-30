@@ -144,17 +144,20 @@ def siege_blade(seat):
 
 
 def fit(item="siege_blade", bend=0.0, gap=0.0, clear=True):
-    """The arm with one item: siege_blade or hand on the wrist, lance on the elbow. The hand and lance are the blockout's."""
+    """The arm with one item: siege_blade, hand (the blockout's) or a relic from relics.py, which may take the elbow instead."""
     import paladin_v2 as pal
+    import relics
     for o in list(coll(COL).objects) if clear else []:
         bpy.data.objects.remove(o, do_unlink=True)
     made = [arm(), knuckle(bend)]
     seat = elbow_seat(made[1], gap)
-    if item != "lance":
+    if item not in relics.ELBOW:
         made.append(forearm(seat))
         seat = wrist_seat(made[2], gap)
     if item == "siege_blade":
         made.append(siege_blade(seat))
+    elif hasattr(relics, item):
+        made.append(getattr(relics, item)(seat))
     else:
         p = getattr(pal, item)(seat)
         for o in [p.root, *p.root.children]:

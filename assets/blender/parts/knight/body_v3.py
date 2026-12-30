@@ -240,7 +240,7 @@ def touching(nested=False):
     for c in (COL, limb.COL):
         for root in [o for o in bpy.data.collections[c].objects if o.type == "EMPTY"]:
             V, T = [], []
-            for o in root.children:
+            for o in [q for q in root.children if ".fx_" not in q.name]:
                 M, n = np.array(o.matrix_world), len(V)
                 a = np.empty(len(o.data.vertices) * 3)
                 o.data.vertices.foreach_get("co", a)

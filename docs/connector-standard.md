@@ -49,7 +49,7 @@ outboard is -X; on a shoulder (+Z up) outboard is +X.
 
 | Walker | Connector | Result |
 | --- | --- | --- |
-| Paladin | siege blade and hand at the wrist, lance at the elbow, Missile Rack on both shoulders | no contact with the body in any loadout tried, at 0, 30 and 60 degrees of elbow bend |
+| Paladin | siege blade and hand at the wrist, lance at the elbow (blockout only, since dropped), Missile Rack on both shoulders | no contact with the body in any loadout tried, at 0, 30 and 60 degrees of elbow bend |
 | Seer | Hellfire Missiles on both shoulders, L | the launcher clears the Seer. The L socket is deeper than the Seer's old one, so its seat rises 1.05 mm |
 | Seer | wrist, L | not modelled. The wrist is about as wide as the collar, so it should fit |
 | Seer | elbow, H | **does not suit it**: the arm is about 3.9 mm across there and the collar is 5.8. A slim frame needs a flared elbow cup, or L at the elbow |

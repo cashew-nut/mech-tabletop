@@ -167,6 +167,9 @@ def temp(VF, name="cut"):
 def boolean(ob, cutters, op="DIFFERENCE"):
     for VF in cutters:
         c = temp(VF)
+        bpy.context.view_layer.update()             # a solid made a moment ago has no world matrix yet
+        c.matrix_world = ob.matrix_world            # cutters are drawn in the solid's own coordinates
+        bpy.context.view_layer.update()
         m = ob.modifiers.new("b", "BOOLEAN")
         m.operation, m.object, m.solver = op, c, "MANIFOLD"
         dg = bpy.context.evaluated_depsgraph_get()

@@ -15,7 +15,7 @@ elbow and an L at the wrist. Before, after and pulled apart: `docs/paladin-v2/ar
 import refine, arm_v3
 refine.load("<folder with arm.stl, forearm.stl, hand.stl, blade.stl>")   # library: models/paladin-composite-polish/stl/
 # the baked game parts (arm_L, forearm_L, hand_L, blade_L ...) must be in the file too, for the colours: collection KNIGHT_SRC
-arm_v3.fit("siege_blade")                     # or "hand", "lance"; bend= and gap= as in run.fit
+arm_v3.fit("siege_blade")                     # or "hand", "evensong", "dies_irae"; bend= and gap= as in run.fit
 run.clashes(col="ARM_V3"); run.closed("ARM_V3")
 ```
 
@@ -27,12 +27,12 @@ shoulder's long cape hung outside the arm (it used to pass through it). Pictures
 import body_v3
 refine.load("<folder>", ("torso_hardpoints", "back", "helm", "pauldron", "pauldron_r", "pelvis", "pod", "thigh", "shin", "foot"))
 body_v3.body()                                # torso_hardpoints is under items/stl/ in the library
-body_v3.fit("lance", "siege_blade", ("missile_rack", None), bend=(40, 0))
+body_v3.fit("evensong", "dies_irae", ("missile_rack", None), bend=(45, 40))
 body_v3.fit(gap=0.03); body_v3.touching()     # {} when no two parts touch; touching(True) lists the nested joints
 ```
 
-Checked with `touching()`, both racks on: blade/hand, hand/lance and lance/blade (left/right) are clear at 0, 30 and 45 degrees of
-bend. At 60 the forearm or lance meets the left shoulder armour. About 2.4 million faces: the game needs a lighter version. Not printed.
+Checked with `touching()`, both racks on: blade, hand and both relics are clear at 0 to 45 degrees of bend. At 60 the left
+forearm just meets the shoulder armour. About 2.4 million faces: the game needs a lighter version. Not printed.
 
 `paladin_refine.blend` holds all of this with the sources (about 100 MB, git-ignored, on Luke's Mac).
 
@@ -62,3 +62,17 @@ run.closed()                                  # {} when every component is a clo
 Units are print mm (1.5x). Forward is -Y, the walker's left is +X. Each part is an Empty at its joint or connector seat with its
 components under it. Components overlap inside a part and still need a union before printing. The stance is wider than the
 `covenant/titan` joints in `data/model-kit.json`; those must be retuned when it goes into the game.
+
+## Legendary relics (`relics.py`)
+
+One-off weapons with their own geometry and fire, for card tier 5. Covenant only, like every Covenant weapon.
+
+- **Evensong**, a scythe on the wrist (L plug): rose window head, stained-glass blade, burning edge.
+- **Dies Irae**, an organ cannon on the elbow (H plug, it replaces the forearm): five pipes over one bore, a chapel for a breech.
+
+Objects named `.fx_` (flame, sparks, lamps) are for the screen only: not printed, not checked for clashes. The sparks repeat every
+96 frames; the flame does not loop yet. The bloom is a compositor setting saved in the .blend, not in this code. The amber glow
+is a deliberate exception to the style bible, which keeps it to the visor and chest. Picture: `docs/paladin-v2/legendary.jpg`. Neither weapon has card data yet, and the
+thin pinnacles and tracery have not been checked for printing.
+
+The forearm lance is dropped from the line-up; only the blockout (`paladin_v2.py`, `run.py`) still has it.
