@@ -120,13 +120,13 @@ def material(name):
     if m:
         return m
     spec = {   # colour, metallic, roughness, coat, noise strength
-        "enamel": ((0.018, 0.018, 0.022), 0.55, 0.30, 0.6, 0.5),
-        "gold": ((0.52, 0.27, 0.075), 1.0, 0.27, 0.0, 0.6),
+        "enamel": ((0.018, 0.018, 0.022), 0.55, 0.40, 0.25, 0.5),
+        "gold": ((0.60, 0.33, 0.10), 1.0, 0.30, 0.0, 0.45),
         "steel": ((0.11, 0.108, 0.11), 1.0, 0.38, 0.0, 0.5),
         "dark": ((0.022, 0.021, 0.022), 0.9, 0.50, 0.0, 0.3),
         "blade": ((0.50, 0.50, 0.53), 1.0, 0.36, 0.0, 0.25),
-        "crimson": ((0.095, 0.0016, 0.0035), 0.0, 0.85, 0.0, 0.6),
-        "lacquer": ((0.10, 0.003, 0.006), 0.3, 0.32, 0.5, 0.5),
+        "crimson": ((0.19, 0.0032, 0.006), 0.0, 0.85, 0.0, 0.6),
+        "lacquer": ((0.20, 0.005, 0.010), 0.3, 0.32, 0.5, 0.5),
         "bone": ((0.62, 0.52, 0.42), 0.0, 0.7, 0.0, 0.4),
         "glow": ((0.02, 0.004, 0.0), 0.0, 0.9, 0.0, 0.0),
         "magnet": ((0.55, 0.56, 0.60), 1.0, 0.15, 0.0, 0.0),
@@ -144,8 +144,8 @@ def material(name):
     bsdf.inputs["Coat Weight"].default_value = coat
     bsdf.inputs["Coat Roughness"].default_value = 0.12
     if name == "glow":
-        bsdf.inputs["Emission Color"].default_value = (1.0, 0.17, 0.008, 1)
-        bsdf.inputs["Emission Strength"].default_value = 2.4
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.07, 0.004, 1)
+        bsdf.inputs["Emission Strength"].default_value = 1.6
     if noise:
         tc = nt.nodes.new("ShaderNodeTexCoord")
         big = nt.nodes.new("ShaderNodeTexNoise")

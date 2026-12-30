@@ -111,6 +111,14 @@ def painted():
         r = nt.nodes.new("ShaderNodeMapRange")
         r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = 0.42, 0.58
         nt.links.new(sep.outputs[ch], r.inputs["Value"])
+        if name == "lacquer":                       # the same red is lacquer on plate and matt fabric on cloth (alpha 1)
+            q = nt.nodes.new("ShaderNodeGroup")
+            q.node_tree = bpy.data.node_groups.get("PAL crimson") or as_group(lib.material("crimson").node_tree, "PAL crimson")
+            sw = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(at.outputs["Alpha"], sw.inputs[0])
+            nt.links.new(n.outputs[0], sw.inputs[1])
+            nt.links.new(q.outputs[0], sw.inputs[2])
+            n = sw
         mx = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(r.outputs["Result"], mx.inputs[0])
         nt.links.new(last, mx.inputs[1])
@@ -257,86 +265,131 @@ def heal(me, rounds=8):
     bm.free()
 
 
-def densify(me, edge, rounds=8):
-    """Split every edge longer than `edge` at its middle. Both faces on an edge use the same middle, so a closed solid stays closed."""
-    V = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get("co", V)
-    V = [tuple(p) for p in V.reshape(-1, 3)]
-    T = [tuple(p.vertices) for p in me.polygons]
-    for _ in range(rounds):
-        P, mid, out = np.array(V), {}, []
-
-        def m(a, b):
-            k = (a, b) if a < b else (b, a)
-            if k not in mid:
-                if np.linalg.norm(P[a] - P[b]) <= edge:
-                    mid[k] = None
-                else:
-                    mid[k] = len(V)
-                    V.append(tuple((P[a] + P[b]) / 2))
-            return mid[k]
-        for a, b, c in T:
-            ab, bc, ca = m(a, b), m(b, c), m(c, a)
-            n = (ab is not None) + (bc is not None) + (ca is not None)
-            if n == 0:
-                out.append((a, b, c))
-                continue
-            if n == 3:
-                out += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
-                continue
-            while ab is None or (n == 2 and bc is None):        # turn it so ab (and bc) are the split ones
-                a, b, c, ab, bc, ca = b, c, a, bc, ca, ab
-            if n == 1:
-                out += [(a, ab, c), (ab, b, c)]
-            else:
-                out += [(ab, b, bc), (a, ab, bc), (a, bc, c)]
-        if len(out) == len(T):
-            break
-        T = out
-    me.clear_geometry()
-    me.from_pydata(V, [], T)
+def split(V, T, pick):
+    """One round of edge splitting. `pick(a, b)` says which edges (vertex index arrays) to cut at the middle; both faces on an edge use
+    the same middle, so a closed solid stays closed. Returns the new V, T and the pair of parents of each new vertex."""
+    E = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
+    U, inv = np.unique(E, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    cut = pick(U[:, 0], U[:, 1])
+    mid = np.full(len(U), -1)
+    mid[cut] = len(V) + np.arange(cut.sum())
+    n = len(T)
+    a, b, c = T.T.copy()
+    ab, bc, ca = mid[inv[:n]], mid[inv[n:2 * n]], mid[inv[2 * n:]]
+    cnt = (ab >= 0).astype(int) + (bc >= 0) + (ca >= 0)
+    for _ in range(2):                              # turn each face so ab (and bc) are the cut ones
+        t = ((cnt == 1) & (ab < 0)) | ((cnt == 2) & ((ab < 0) | (bc < 0)))
+        a, b, c, ab, bc, ca = [np.where(t, y, x) for x, y in ((a, b), (b, c), (c, a), (ab, bc), (bc, ca), (ca, ab))]
+    f = lambda m, *t: np.stack([q[m] for q in t], 1)
+    o, w, h = cnt == 1, cnt == 2, cnt == 3
+    T = np.concatenate([f(cnt == 0, a, b, c), f(o, a, ab, c), f(o, ab, b, c), f(w, ab, b, bc), f(w, a, ab, bc), f(w, a, bc, c),
+                        f(h, a, ab, ca), f(h, ab, b, bc), f(h, ca, bc, c), f(h, ab, bc, ca)])
+    return np.concatenate([V, (V[U[cut, 0]] + V[U[cut, 1]]) / 2]), T, U[cut]
 
 
-def finish(part, name, ob, lows, M, relief=0.07, edge=0.28, touch=None, steel=True):
-    """Refine a cut sculpt: even out the triangles, read the paint off the baked part, raise the gold, hand it to the part."""
-    import bmesh
+def smooth(V, T, rounds, corner):
+    """Even out broad surfaces (the sculpt is dented by its own coarse facets) but hold every edge sharper than `corner` degrees.
+    Each round relaxes and then pushes back, so volumes and thin parts do not shrink."""
+    def edges(T):
+        E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+        F = np.tile(np.arange(len(T)), 3)
+        E = np.sort(E, 1)
+        o = np.lexsort((E[:, 1], E[:, 0]))
+        return E[o][::2], F[o][::2], F[o][1::2]
+    E, f0, f1 = edges(T)
+    n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+    hard = (n[f0] * n[f1]).sum(1) < np.cos(np.radians(corner))
+    pin = np.bincount(E[hard].ravel(), minlength=len(V))      # vertices on a hard edge slide only along it
+    E2 = E[~hard]
+    A = np.concatenate([E2[:, 0], E[hard][:, 0]])
+    B = np.concatenate([E2[:, 1], E[hard][:, 1]])
+    h = np.concatenate([np.zeros(len(E2), bool), np.ones(hard.sum(), bool)])
+    wa = np.where(h, pin[A] == 2, pin[A] == 0).astype(float)
+    wb = np.where(h, pin[B] == 2, pin[B] == 0).astype(float)
+    W = np.bincount(A, wa, len(V)) + np.bincount(B, wb, len(V))
+    for i in range(rounds):
+        for k in (0.5, -0.52):
+            d = np.zeros_like(V)
+            for c in range(3):
+                q = V[B, c] - V[A, c]
+                d[:, c] = np.bincount(A, q * wa, len(V)) - np.bincount(B, q * wb, len(V))
+            V = V + d * (k / np.maximum(W, 1))[:, None]
+    return V
+
+
+def finish(part, name, ob, lows, M, relief=0.06, edge=0.6, fine=0.13, touch=None, steel=False, soften=5, flow=12, corner=32, cloth=None, shape=None):
+    """Refine a cut sculpt: even out the triangles, read the paint off the baked part, raise the gold, hand it to the part.
+    `edge` is the longest edge kept anywhere, `fine` the longest kept where the paint changes."""
     drop_crumbs(ob)
     heal(ob.data)
-    densify(ob.data, edge)
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bm.normal_update()
-    P = [M @ v.co for v in bm.verts]
-    best, C = None, None
-    for low in lows:                                # nearest of the baked parts that this piece came from
-        d = dist_to(P, low)
-        c = colours(P, low)
-        if best is None:
-            best, C = d, c
-        else:
+    me = ob.data
+    V = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", V)
+    V = V.reshape(-1, 3)
+    T = np.array([tuple(p.vertices) for p in me.polygons])
+    long = lambda e: (lambda a, b: np.linalg.norm(V[a] - V[b], axis=1) > e)
+    for _ in range(8):
+        n = len(V)
+        V, T, _u = split(V, T, long(edge))
+        if len(V) == n:
+            break
+    if flow:
+        V = smooth(V, T, flow, corner)
+    M3 = np.array(M)
+
+    def paint(P):
+        P = P @ M3[:3, :3].T + M3[:3, 3]
+        C, best = colours(P, lows[0]), None
+        for low in lows[1:]:
+            best = dist_to(P, lows[0]) if best is None else best
+            d, c = dist_to(P, low), colours(P, low)
             m = d < best
             C[m], best = c[m], np.minimum(d, best)
-    K = masks(C)
-    if not steel:                                   # baked highlights on dark plate are not bare metal
-        K[:, 2] = 0
-    bm.verts.index_update()
-    nb = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
-    for _ in range(2):                              # settle the picture's noise without moving its edges
-        K = np.array([(K[i] * 2 + K[n].sum(0)) / (2 + len(n)) for i, n in enumerate(nb)])
+        K = masks(C)
+        if not steel:                               # baked highlights on dark plate are not bare metal
+            K[:, 2] = 0
+        return K
+    K = paint(V)
+    while fine and edge > fine:
+        edge /= 2
+        l = long(max(edge, fine))
+        n = len(V)
+        V, T, _u = split(V, T, lambda a, b: l(a, b) & (np.abs(K[a] - K[b]).max(1) > 0.3))
+        K = np.concatenate([K, paint(V[n:])])
+    E = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0)
+    deg = np.bincount(E.ravel(), minlength=len(V))[:, None]
+    for _ in range(soften):                         # settle the picture's noise without moving its edges
+        S = np.zeros_like(K)
+        np.add.at(S, E[:, 0], K[E[:, 1]])
+        np.add.at(S, E[:, 1], K[E[:, 0]])
+        K = (K * 2 + S) / (2 + deg)
     if touch:                                       # corrections by hand: touch(masks, local points)
-        K = touch(K, np.array([v.co[:] for v in bm.verts]))
+        K = touch(K, V)
+    soft = cloth(V).astype(float) if cloth else np.zeros(len(V))
+    if shape:                                       # a change of form, after the paint has been read in the old one
+        V = shape(V)
     if relief:
-        g = np.clip((K[:, 0] - 0.40) / 0.25, 0, 1)
-        for v, q in zip(bm.verts, g):
-            v.co += v.normal * relief * float(q)
-    bm.to_mesh(ob.data)
-    bm.free()
-    me = ob.data
+        p, q, r = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
+        fn = np.cross(q - p, r - p)
+        N = np.zeros_like(V)
+        for i in range(3):
+            np.add.at(N, T[:, i], fn)
+        N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
+        V = V + N * (relief * np.clip((K[:, 0] - 0.40) / 0.25, 0, 1))[:, None]
+    me.clear_geometry()
+    me.vertices.add(len(V))
+    me.vertices.foreach_set("co", V.ravel())
+    me.loops.add(len(T) * 3)
+    me.loops.foreach_set("vertex_index", T.ravel().astype(np.int32))
+    me.polygons.add(len(T))
+    me.polygons.foreach_set("loop_start", np.arange(0, len(T) * 3, 3, dtype=np.int32))
+    me.update(calc_edges=True)
     a = me.attributes.new("masks", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.concatenate([K, np.ones((len(K), 1))], 1).ravel().astype(np.float32))
+    a.data.foreach_set("color", np.concatenate([K, soft[:, None]], 1).ravel().astype(np.float32))
     me.materials.clear()
     me.materials.append(painted())
-    me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(38))
     for c in list(ob.users_collection):
