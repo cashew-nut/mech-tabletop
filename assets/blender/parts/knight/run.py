@@ -158,12 +158,12 @@ MATES = {("thigh", "pelvis"), ("thigh", "shin"), ("shin", "foot"), ("arm", "paul
          ("cape", "pauldron")}      # joints that nest by design; everything else must not touch
 
 
-def clashes(mates=False):
+def clashes(mates=False, col="PALADIN"):
     """Pairs of parts whose surfaces cross, with the crossing triangle count and a spot. The connectors are included."""
     from mathutils.bvhtree import BVHTree
     dg = bpy.context.evaluated_depsgraph_get()
     trees = {}
-    for root in [o for o in lib.coll("PALADIN").all_objects if o.type == "EMPTY" and not o.hide_render]:
+    for root in [o for o in bpy.data.collections[col].all_objects if o.type == "EMPTY" and not o.hide_render]:
         for o in root.children:
             if o.type != "MESH" or o.hide_render:
                 continue
@@ -189,11 +189,11 @@ def clashes(mates=False):
     return out
 
 
-def closed():
+def closed(col="PALADIN"):
     """Components that are not a closed shell (edges without exactly two faces), before modifiers. Should be empty."""
     import bmesh
     bad = {}
-    for me in {o.data for o in lib.coll("PALADIN").all_objects if o.type == "MESH"}:
+    for me in {o.data for o in bpy.data.collections[col].all_objects if o.type == "MESH"}:
         bm = bmesh.new()
         bm.from_mesh(me)
         n = sum(1 for e in bm.edges if len(e.link_faces) != 2)

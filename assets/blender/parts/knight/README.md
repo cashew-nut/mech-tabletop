@@ -1,8 +1,27 @@
 # The hand-built Paladin
 
 Real geometry from scripts, no Meshy: armour plates cut from the surface of each limb's own form, with raised trims, hinges that
-turn, and the shared connector (`docs/connector-standard.md`). Status: **blockout**. No filigree, heraldry, wear or cables yet, and
-it is not in the game.
+turn, and the shared connector (`docs/connector-standard.md`). Status: **superseded as a body**. Luke asked for
+the existing, more detailed Paladin to be refined instead, so its body stays and the connector work moves onto it (below). Nothing
+here is in the game yet.
+
+## Refining the existing Paladin
+
+`refine.py` takes the closed full-detail solids of the old model, cuts them, and turns the baked colour picture into masks for real
+materials (gold is also raised 0.07 mm). `arm_v3.py` is the first limb: the left arm with a new elbow hinge, an H connector at the
+elbow and an L at the wrist. Before, after and pulled apart: `docs/paladin-v2/arm-refined.jpg`; swaps: `arm-swaps.jpg`.
+
+```python
+import refine, arm_v3
+refine.load("<folder with arm.stl, forearm.stl, hand.stl, blade.stl>")   # library: models/paladin-composite-polish/stl/
+# the baked game parts (arm_L, forearm_L, hand_L, blade_L ...) must be in the file too, for the colours: collection KNIGHT_SRC
+arm_v3.fit("siege_blade")                     # or "hand", "lance"; bend= and gap= as in run.fit
+run.clashes(col="ARM_V3"); run.closed("ARM_V3")
+```
+
+`paladin_refine.blend` holds all of this with the sources (34 MB, git-ignored, on Luke's Mac).
+
+## The blockout
 
 | File | What it holds |
 | --- | --- |
@@ -10,7 +29,8 @@ it is not in the game.
 | `connector.py` | the socket and the plug, sizes H and L |
 | `paladin_v2.py` | the walker and its items, one function per part |
 | `run.py` | scene, loadouts, renders, checks |
-| `paladin_v2.blend` | the result, saved from Blender |
+| `refine.py`, `arm_v3.py` | refining the existing model |
+| `paladin_v2.blend` | the blockout, saved from Blender |
 
 It runs inside an open Blender (5.3), so the build can be watched:
 
