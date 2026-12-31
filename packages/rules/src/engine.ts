@@ -517,6 +517,7 @@ function doWalkerAction(ctx: Ctx, w: WalkerState, a: Activation, action: Exclude
         }
       }
       if (def.tags?.includes('push') && rolls.some((r) => r.hit) && !t.destroyed) push(ctx, w, t);
+      if (def.tags?.includes('lure') && rolls.some((r) => r.hit) && !t.destroyed) lure(ctx, w, t);
       if (def.tags?.includes('blast')) {
         for (const other of aliveWalkers(state)) {
           if (other.id === t.id || distance(other.pos, t.pos) !== 1) continue;
@@ -821,6 +822,14 @@ function push(ctx: Ctx, attacker: WalkerState, t: WalkerState) {
   if (!enterable(ctx.state, dest)) return;
   t.pos = dest;
   ctx.emit('push', `${t.name} is knocked back a hex.`, { walkerId: t.id, hex: dest });
+}
+
+/** Ignis Fatuus: the target wanders one hex towards the light, if that hex is free. */
+function lure(ctx: Ctx, attacker: WalkerState, t: WalkerState) {
+  const dest = neighbor(t.pos, facingTowards(t.pos, attacker.pos));
+  if (!enterable(ctx.state, dest)) return;
+  t.pos = dest;
+  ctx.emit('push', `${t.name} is drawn a hex towards the light.`, { walkerId: t.id, hex: dest });
 }
 
 function destroyWalker(ctx: Ctx, t: WalkerState) {

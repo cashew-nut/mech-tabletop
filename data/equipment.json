@@ -407,6 +407,58 @@
       "rules": "Remove 2 Overpressure."
     },
     {
+      "id": "ignis-fatuus",
+      "name": "Ignis Fatuus",
+      "faction": "reliquary",
+      "chassis": [
+        "seer"
+      ],
+      "category": "weapon",
+      "mount": [
+        "arm"
+      ],
+      "slots": 1,
+      "pressure": 2,
+      "points": 10,
+      "maxPerWalker": 1,
+      "weapon": {
+        "dice": 4,
+        "damage": 1,
+        "range": "medium"
+      },
+      "tags": [
+        "drain",
+        "lure"
+      ],
+      "rules": "Legendary Relic. Lure: if this attack hits, move the target one hex towards this war-walker if that hex is free. Each hit also drains 1 Pressure. No ammo."
+    },
+    {
+      "id": "lacrimosa",
+      "name": "Lacrimosa",
+      "faction": "reliquary",
+      "chassis": [
+        "seer"
+      ],
+      "category": "weapon",
+      "mount": [
+        "arm"
+      ],
+      "slots": 2,
+      "pressure": 3,
+      "points": 13,
+      "maxPerWalker": 1,
+      "weapon": {
+        "dice": 3,
+        "damage": 2,
+        "range": "long"
+      },
+      "tags": [
+        "indirect",
+        "drain"
+      ],
+      "rules": "Legendary Relic. Indirect. Each hit also drains 1 Pressure from the target's next activation. No ammo."
+    },
+    {
       "id": "soul-lantern",
       "name": "Soul Lantern",
       "faction": "reliquary",

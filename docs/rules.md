@@ -320,6 +320,8 @@ the Trial ends at once and the other side wins.
 | Reliquary | Arc Spear (id `arc-cannon`) | Arm | 1 | 1 | 6 | Medium | 3 | 1 | Each hit drains 1 Pressure from the target's next activation. No ammo. |
 | Reliquary | Hellfire Missiles | Core (shoulder sockets) | 2 | 1 | 5 | Long | 3 | 1 | Indirect. Each hit adds 1 Overpressure. Ammo 3. |
 | Reliquary | Kinetic Claws | Arm | 1 | 1 | 6 | Melee | 4 | 1 | **Backstab:** rolls of 5 or 6 are criticals from the target's rear arc. |
+| Reliquary (Seer only) | Ignis Fatuus | Arm | 1 | 2 | 10 | Medium | 4 | 1 | Legendary Relic, one per war-walker. **Lure:** if this attack hits, move the target one hex towards this war-walker if that hex is free. Each hit drains 1 Pressure. No ammo. |
+| Reliquary (Seer only) | Lacrimosa | Arm | 2 | 3 | 13 | Long | 3 | 2 | Legendary Relic, one per war-walker. Indirect. Each hit drains 1 Pressure. No ammo. |
 | Reliquary | Soul Lantern | Core (system) | 1 | 0 | 5 | | | | Enemy attacks on friendly war-walkers within 2 hexes get +1 TN. Does not stack. |
 
 Shared equipment and Driver traits are listed in [`data/equipment.json`](../data/equipment.json) and

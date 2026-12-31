@@ -70,9 +70,21 @@ def main(work):
     # --- the figure as a manifold, with UVs as vertex properties ------------------------------------------------
     Vmm = to_mm(V).astype(np.float32)
     props = np.concatenate([Vmm, UV], 1).astype(np.float32)
-    mesh = mf.Mesh(vert_properties=props, tri_verts=F.astype(np.uint32))
-    mesh.merge()            # Meshy splits vertices along its UV seams: tell manifold which ones are the same point
-    fig = mf.Manifold(mesh)
+    # Meshy splits vertices along its UV seams: tell manifold which ones are the same point. Exact positions first; the
+    # tolerance merge only where that is not closed (it pinches the finest filigree, and manifold3d 4 then refuses the mesh).
+    _, first, inv = np.unique(d["V"], axis=0, return_index=True, return_inverse=True)
+    to = first[inv.ravel()]
+    dup = np.flatnonzero(to != np.arange(len(V)))
+    try:
+        fig = mf.Manifold(mf.Mesh(vert_properties=props, tri_verts=F.astype(np.uint32),
+                                  merge_from_vert=dup.astype(np.uint32), merge_to_vert=to[dup].astype(np.uint32)))
+        closed = fig.status() == mf.Error.NoError
+    except Exception:       # manifold3d 4 raises, 3 reports a status
+        closed = False
+    if not closed:
+        mesh = mf.Mesh(vert_properties=props, tri_verts=F.astype(np.uint32))
+        mesh.merge()
+        fig = mf.Manifold(mesh)
     if hasattr(M, "extra_solids"):
         # designed additions (the Seer's ball knuckles); they become part of the figure before it is cut
         fig = fig + M.extra_solids(mf, to_mm)

@@ -130,6 +130,13 @@ def material(name):
         "bone": ((0.62, 0.52, 0.42), 0.0, 0.7, 0.0, 0.4),
         "glow": ((0.02, 0.004, 0.0), 0.0, 0.9, 0.0, 0.0),
         "magnet": ((0.55, 0.56, 0.60), 1.0, 0.15, 0.0, 0.0),
+        # the Reliquary: aged gold, bone-white plate, blue-black frame metal, banner cloth, teal soul-light
+        "agold": ((0.50, 0.345, 0.17), 1.0, 0.34, 0.0, 0.6),
+        "bronze": ((0.17, 0.115, 0.06), 1.0, 0.40, 0.0, 0.5),
+        "ivory": ((0.56, 0.475, 0.36), 0.0, 0.42, 0.25, 0.5),
+        "frame": ((0.020, 0.024, 0.030), 0.8, 0.42, 0.0, 0.4),
+        "cloth": ((0.13, 0.006, 0.010), 0.0, 0.85, 0.0, 0.6),
+        "teal": ((0.004, 0.06, 0.055), 0.0, 0.3, 0.0, 0.0),
         "clay": ((0.30, 0.30, 0.32), 0.0, 0.6, 0.0, 0.0),
     }[name]
     (r, g, b), metal, rough, coat, noise = spec
@@ -146,6 +153,9 @@ def material(name):
     if name == "glow":
         bsdf.inputs["Emission Color"].default_value = (1.0, 0.07, 0.004, 1)
         bsdf.inputs["Emission Strength"].default_value = 1.6
+    if name == "teal":
+        bsdf.inputs["Emission Color"].default_value = (0.012, 0.50, 0.40, 1)
+        bsdf.inputs["Emission Strength"].default_value = 1.8
     if noise:
         tc = nt.nodes.new("ShaderNodeTexCoord")
         big = nt.nodes.new("ShaderNodeTexNoise")

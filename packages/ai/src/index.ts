@@ -62,6 +62,7 @@ function shotValue(state: GameState, itemUid: string, attacker: WalkerState, tar
   if (def.tags?.includes('drain')) perHit += 0.8;
   if (def.tags?.includes('blast')) perHit += 0.3;
   if (def.tags?.includes('reap')) perHit += 0.3;
+  if (def.tags?.includes('lure')) perHit += 0.1;
   const toughness = target.armour.coreFront + target.structure.core;
   return { value: hits * perHit * (1 + 3 / Math.max(1, toughness)), pressure: p.pressure };
 }

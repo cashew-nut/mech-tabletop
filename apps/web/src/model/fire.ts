@@ -1,7 +1,17 @@
-// Living fire for the Covenant's legendary relics. Their GLBs carry a mesh with the material "fx_fire": sheets of flame whose
+// Living fire for the legendary relics. Their GLBs carry a mesh with the material "fx_fire" (the Covenant's, orange) or
+// "fx_ghostfire" (the Reliquary's, a slow teal witch light): sheets of flame whose
 // UVs run along the burning edge (u, in mm) and from its foot to its tips. This swaps in an animated flame shader and lets
 // sparks rise from the feet. The clock runs in onBeforeRender, so any view that redraws shows it moving.
 import * as THREE from 'three';
+
+/** Colours at a flame's cool edge and hot heart, its brightness, and how fast it burns. */
+const FIRES = {
+  fx_fire: { cool: [0.85, 0.05, 0.004], hot: [1.0, 0.52, 0.09], spark: [1.0, 0.45, 0.08], power: 2.2, speed: 1.5 },
+  fx_ghostfire: { cool: [0.0, 0.16, 0.2], hot: [0.16, 0.95, 0.7], spark: [0.12, 0.95, 0.72], power: 1.5, speed: 0.8 },
+};
+type Fire = keyof typeof FIRES;
+const isFire = (name: string | undefined): name is Fire => !!name && name in FIRES;
+const vec = (c: number[]) => new THREE.Vector3(...c);
 
 const seconds = () => (performance.now() / 1000) % 1000;
 
@@ -14,9 +24,10 @@ const NOISE = /* glsl */ `
   }
   float fbm(vec2 p) { return 0.53 * noise(p) + 0.27 * noise(p * 2.1 + 7.3) + 0.13 * noise(p * 4.3 + 3.1) + 0.07 * noise(p * 8.9); }`;
 
-function flameMaterial() {
+function flameMaterial(kind: Fire) {
+  const f = FIRES[kind];
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uCool: { value: vec(f.cool) }, uHot: { value: vec(f.hot) }, uPower: { value: f.power }, uSpeed: { value: f.speed } },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
@@ -24,16 +35,17 @@ function flameMaterial() {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime;
+      uniform float uTime, uPower, uSpeed;
+      uniform vec3 uCool, uHot;
       varying vec2 vUv;
       ${NOISE}
       void main() {
         float h = 1.0 - vUv.y; // glTF counts v down from the tips
-        vec2 p = vec2(vUv.x * 0.6, h * 1.6 - uTime * 1.5);
+        vec2 p = vec2(vUv.x * 0.6, h * 1.6 - uTime * uSpeed);
         p.x += 0.5 * (noise(p * 1.3 + 11.0) - 0.5);
         float heat = clamp(fbm(p) * 1.9 - (h * 1.15 + 0.12), 0.0, 1.0);
-        vec3 col = mix(vec3(0.85, 0.05, 0.004), vec3(1.0, 0.52, 0.09), smoothstep(0.0, 0.75, heat));
-        gl_FragColor = vec4(col * 2.2, min(heat * 2.4, 1.0));
+        vec3 col = mix(uCool, uHot, smoothstep(0.0, 0.75, heat));
+        gl_FragColor = vec4(col * uPower, min(heat * 2.4, 1.0));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -41,13 +53,13 @@ function flameMaterial() {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  m.name = 'fx_fire';
+  m.name = kind;
   return m;
 }
 
-function sparkMaterial() {
+function sparkMaterial(kind: Fire) {
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uHeight: { value: 900 } },
+    uniforms: { uTime: { value: 0 }, uHeight: { value: 900 }, uSpark: { value: vec(FIRES[kind].spark) } },
     vertexShader: /* glsl */ `
       uniform float uTime, uHeight;
       attribute vec4 seed;
@@ -62,11 +74,12 @@ function sparkMaterial() {
         gl_PointSize = max(1.0, s * mix(0.1, 0.24, seed.w) * sin(3.1416 * vLife) * projectionMatrix[1][1] * uHeight * 0.5 / gl_Position.w);
       }`,
     fragmentShader: /* glsl */ `
+      uniform vec3 uSpark;
       varying float vLife;
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
         float a = (1.0 - smoothstep(0.35, 1.0, d)) * smoothstep(0.0, 0.1, vLife) * (1.0 - vLife);
-        gl_FragColor = vec4(vec3(1.0, 0.45, 0.08) * 2.5, a);
+        gl_FragColor = vec4(uSpark * 2.5, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -112,24 +125,25 @@ function sparks(source: THREE.BufferGeometry, toPart: THREE.Matrix4, count: numb
   return g;
 }
 
-/** Light every "fx_fire" mesh under a part. Marks what it adds with userData.fx, so shadows and exports can leave it out. */
+/** Light every flame mesh under a part. Marks what it adds with userData.fx, so shadows and exports can leave it out. */
 export function kindle(part: THREE.Object3D) {
   const sheets: THREE.Mesh[] = [];
   part.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh && (mesh.material as THREE.Material)?.name === 'fx_fire') sheets.push(mesh);
+    if (mesh.isMesh && isFire((mesh.material as THREE.Material)?.name)) sheets.push(mesh);
   });
   part.updateMatrixWorld(true);
   const fromWorld = part.matrixWorld.clone().invert();
   for (const mesh of sheets) {
-    mesh.material = flameMaterial();
+    const kind = (mesh.material as THREE.Material).name as Fire;
+    mesh.material = flameMaterial(kind);
     mesh.userData.fx = true;
     mesh.renderOrder = 2;
     mesh.onBeforeRender = tick;
     // Compressed parts keep their vertices in a scaled node, so the sparks hang on the part itself, in its own units.
     const g = sparks(mesh.geometry, fromWorld.clone().multiply(mesh.matrixWorld), 70);
     if (!g) continue;
-    const points = new THREE.Points(g, sparkMaterial());
+    const points = new THREE.Points(g, sparkMaterial(kind));
     points.name = 'fx_sparks';
     points.userData.fx = true;
     points.frustumCulled = false;

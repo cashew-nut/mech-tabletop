@@ -475,6 +475,9 @@ def seat_spear(solid, mf):
     return solid
 
 
+STRUT = (0.6, 0.85)          # radius of the struts design() fuses loose pieces with: short ones, long ones
+
+
 def design(solid, mf):
     """True the knuckles, seat the spear in the fist, then fuse every loose piece of a part to its main body with a short
     strut."""
@@ -501,7 +504,7 @@ def design(solid, mf):
                 if p.volume() > 0.05:
                     print(f"  {k}: dropped a {p.volume():.1f} mm3 piece {L:.1f} mm away", flush=True)
                 continue
-            r = 0.6 if L < 2.5 else 0.85
+            r = STRUT[0] if L < 2.5 else STRUT[1]
             ax = v / max(L, 1e-6)
             # strut from 0.8 mm inside the body to 0.8 mm inside the piece
             st = mf.Manifold.cylinder(L + 1.6, r, -1.0, 20).translate((0, 0, -0.8))

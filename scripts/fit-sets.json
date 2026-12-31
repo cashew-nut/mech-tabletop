@@ -13,6 +13,7 @@
   },
   "seer": {
     "weapons": { "armRight": ["arc-cannon", "kinetic-claws"], "armLeft": ["kinetic-claws"], "core": ["soul-lantern"] },
+    "relics": { "armRight": ["lacrimosa"], "armLeft": ["ignis-fatuus"], "core": ["hellfire-missiles"] },
     "heavy": { "armRight": ["kinetic-claws"], "armLeft": ["arc-cannon"], "core": ["soul-lantern"] },
     "backpack": { "armRight": ["kinetic-claws", "kinetic-shield"], "armLeft": ["kinetic-claws"] },
     "support": { "armRight": ["arc-cannon", "arc-cannon"], "armLeft": ["arc-cannon"], "core": ["soul-lantern"] }
