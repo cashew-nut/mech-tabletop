@@ -13,7 +13,7 @@ const EXAMPLE = Object.fromEntries((examples.lances as LanceInput[]).reverse().m
 const SHOW: Record<string, Array<[string, Record<string, string[]>]>> = {
   covenant: [['paladin', { armLeft: ['evensong'], armRight: ['dies-irae'] }], ['paladin', { armLeft: ['lance'] }], ['lancer', { armLeft: ['lance'] }]],
   foundries: [['brute', { armLeft: ['rocket-pod'], armRight: ['autocannon'] }], ['brute', { armRight: ['autocannon'] }], ['scavenger', { armRight: ['autocannon'] }]],
-  reliquary: [['seer', { armRight: ['arc-cannon'] }], ['seer', { armRight: ['arc-cannon'] }], ['wraith', { armRight: ['kinetic-claws'] }]],
+  reliquary: [['seer', { armLeft: ['ignis-fatuus'], armRight: ['lacrimosa'], core: ['hellfire-missiles'] }], ['seer', { armRight: ['arc-cannon'] }], ['wraith', { armRight: ['kinetic-claws'] }]],
 };
 
 const state = createGame({

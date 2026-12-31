@@ -75,6 +75,7 @@ describe('equipment fit', () => {
     expect([socket.joint, socket.offset, socket.hides]).toEqual(['wrist', [0, 0, 0], ['hand']]);
     // the refined Paladin's Siege Blade plugs into the wrist the same way, and its relics bring their own forearm; shared items stay in the grip
     expect(names(planLocation('paladin', 'armLeft', ['lance'], [true]))).toEqual(['wrist-socket:L']);
+    for (const id of ['ignis-fatuus', 'lacrimosa']) expect(names(planLocation('seer', 'armRight', [id], [true])), id).toEqual(['forearm-gun:R']);
     for (const id of ['evensong', 'dies-irae']) expect(names(planLocation('paladin', 'armRight', [id], [true])), id).toEqual(['forearm-gun:R']);
     expect(names(planLocation('seer', 'armLeft', ['kinetic-claws'], [false]))).toEqual(['grip:L']);
   });

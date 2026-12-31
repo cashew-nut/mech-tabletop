@@ -87,6 +87,10 @@ def ribbon(path, side, w, t=0.35):
 
 # ---------------------------------------------------------------- light and fire
 LOOP = 96                      # frames; the embers repeat after this many
+TINT = "ember"                 # which fire light() makes: a faction's relics set this before they build (../seer/legends.py: "ghost")
+# per fire: sparks, glass dark and bright, hot dark and bright, flame foot and heart, lamp
+TINTS = {"ember": ((1, 0.36, 0.02), (0.70, 0.02, 0.002), (1, 0.36, 0.015), (1, 0.22, 0.008), (1, 0.50, 0.05), (0.8, 0.05, 0.001), (1, 0.46, 0.03), (1, 0.36, 0.08)),
+         "ghost": ((0.06, 1, 0.72), (0.0, 0.05, 0.07), (0.01, 0.62, 0.50), (0.0, 0.20, 0.24), (0.04, 0.95, 0.70), (0.0, 0.10, 0.20), (0.05, 1.0, 0.66), (0.10, 1, 0.78))}
 
 
 def _seconds(nt):
@@ -98,7 +102,9 @@ def _seconds(nt):
 
 def light(name):
     """Glowing materials: glass (lit panes), hot (an edge or bore at furnace heat), fire (the flame sheet), ember (sparks)."""
-    full = "RELIC " + name
+    full = "RELIC " + ("" if TINT == "ember" else TINT + " ") + name
+    k = 1.0 if TINT == "ember" else 0.42              # teal burns out to mint long before orange does
+    spark, glass0, glass1, hot0, hot1, fire0, fire1 = [(*c, 1) for c in TINTS[TINT][:7]]
     m = bpy.data.materials.get(full)
     if m:
         return m
@@ -109,7 +115,7 @@ def light(name):
     N, L = nt.nodes.new, nt.links.new
     out, em = N("ShaderNodeOutputMaterial"), N("ShaderNodeEmission")
     if name == "ember":
-        em.inputs[0].default_value, em.inputs[1].default_value = (1, 0.36, 0.02, 1), 9
+        em.inputs[0].default_value, em.inputs[1].default_value = spark, 9 * k
         L(em.outputs[0], out.inputs[0])
         return m
     tc, noise, ramp = N("ShaderNodeTexCoord"), N("ShaderNodeTexNoise"), N("ShaderNodeValToRGB")
@@ -125,8 +131,8 @@ def light(name):
         L(tc.outputs["Object"], noise.inputs["Vector"])
         noise.inputs["Scale"].default_value = 0.35 if name == "glass" else 0.6
         el[0].position, el[1].position = 0.32, 0.68
-        el[0].color, el[1].color = ((0.70, 0.02, 0.002, 1), (1, 0.36, 0.015, 1)) if name == "glass" else ((1, 0.22, 0.008, 1), (1, 0.50, 0.05, 1))
-        em.inputs[1].default_value = 2.2 if name == "glass" else 5.0
+        el[0].color, el[1].color = (glass0, glass1) if name == "glass" else (hot0, hot1)
+        em.inputs[1].default_value = k * (2.2 if name == "glass" else 5.0)
         L(noise.outputs["Fac"], ramp.inputs[0])
         L(ramp.outputs[0], em.inputs[0])
         L(em.outputs[0], out.inputs[0])
@@ -155,10 +161,10 @@ def light(name):
     heat = math_("SUBTRACT", math_("MULTIPLY", noise.outputs["Fac"], 1.75), math_("ADD", math_("MULTIPLY", sep.outputs[1], 1.05), 0.12))
     heat = math_("MAXIMUM", heat, 0.0)
     el[0].position, el[1].position = 0.0, 0.75
-    el[0].color, el[1].color = (0.8, 0.05, 0.001, 1), (1, 0.46, 0.03, 1)
+    el[0].color, el[1].color = fire0, fire1
     L(heat, ramp.inputs[0])
     L(ramp.outputs[0], em.inputs[0])
-    em.inputs[1].default_value = 3.4
+    em.inputs[1].default_value = 3.4 * k
     clear, mix = N("ShaderNodeBsdfTransparent"), N("ShaderNodeMixShader")
     L(math_("MINIMUM", math_("MULTIPLY", heat, 2.2), 1.0), mix.inputs[0])
     L(clear.outputs[0], mix.inputs[1])
@@ -276,9 +282,9 @@ def embers(p, name, line, count=60, rise=11.0, drift=3.0, size=0.17, seed=0):
     return o
 
 
-def lamp(p, name, at, power, r=1.0, colour=(1, 0.36, 0.08)):
+def lamp(p, name, at, power, r=1.0, colour=None):
     d = bpy.data.lights.new(f"{p.name}.fx_{name}", "POINT")
-    d.energy, d.color, d.shadow_soft_size = power, colour, r
+    d.energy, d.color, d.shadow_soft_size = power, colour or TINTS[TINT][7], r
     o = _fx(p, name, d)
     o.location = at
     return o

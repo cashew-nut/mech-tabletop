@@ -141,6 +141,9 @@ def light_copy(hi, tris, px):
     return lo
 
 
+AO = 48                                              # ambient occlusion samples: the slow channel on a CPU
+
+
 def _bake(hi, lo, ch, px, reach):
     sc = bpy.context.scene
     img = bpy.data.images.new(f"game_{ch}", px, px, alpha=False, float_buffer=False, is_data=ch != "color" and ch != "glow")
@@ -162,7 +165,7 @@ def _bake(hi, lo, ch, px, reach):
     hi.select_set(True)
     lo.select_set(True)
     vl.objects.active = lo
-    sc.cycles.samples = {"ao": 48, "normal": 8}.get(ch, 4)
+    sc.cycles.samples = {"ao": AO, "normal": 8}.get(ch, 4)
     bpy.ops.object.bake(type={"normal": "NORMAL", "ao": "AO"}.get(ch, "EMIT"), use_selected_to_active=True, cage_extrusion=reach, max_ray_distance=reach * 2.5,
                         margin=6, margin_type="EXTEND", use_clear=True)
     if groups or ch in ("color", "rough", "metal", "glow"):
@@ -193,7 +196,7 @@ def finish(hi, lo, name, px, out, reach=0.35, orm_px=512, glow_px=512, normal_px
     """Bake the channels, build the glTF material and write out/<name>.glb. `extra`: more objects for the same file."""
     sc = bpy.context.scene
     engine, sc.render.engine = sc.render.engine, "CYCLES"
-    sc.cycles.device = "GPU"
+    sc.cycles.device = "CPU" if bpy.app.background else "GPU"
     try:
         im = {ch: _bake(hi, lo, ch, px, reach) for ch in CHANNELS}
     finally:
@@ -264,9 +267,9 @@ ITEMS = {
 }
 
 
-def flames(root, at):
+def flames(root, at, col="ARM_V3", name="fx_fire"):
     """The flame sheets of a relic as one mesh, UVs kept (x: mm along the edge, y: 0 at the edge to 1 at the tips)."""
-    r = next(o for o in bpy.data.collections["ARM_V3"].objects if o.type == "EMPTY" and o.name == root)
+    r = next(o for o in bpy.data.collections[col].objects if o.type == "EMPTY" and o.name == root)
     parts = []
     for o in r.children:
         if ".fx_" in o.name and o.type == "MESH" and len(o.data.polygons):
@@ -283,10 +286,10 @@ def flames(root, at):
         with bpy.context.temp_override(active_object=parts[0], object=parts[0], selected_objects=parts, selected_editable_objects=parts):
             bpy.ops.object.join()
     q = parts[0]
-    m = bpy.data.materials.get("fx_fire") or bpy.data.materials.new("fx_fire")
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     q.data.materials.clear()
     q.data.materials.append(m)
-    q.name = q.data.name = "fx_fire"
+    q.name = q.data.name = name
     return q
 
 

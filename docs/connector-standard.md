@@ -1,7 +1,7 @@
 # Connector standard (draft 1)
 
 One joint for everything that swaps: hands, blades, launchers and whole forearms. Modelled in
-`assets/blender/parts/knight/connector.py`, first used on the hand-built Paladin. **Not test-printed yet.**
+`assets/blender/parts/knight/connector.py`, used on the refined Paladin and the refined Seer. **Not test-printed yet.**
 All sizes are print mm at our 1.5x scale (a Titan is about 75 mm to the shoulders and helm).
 
 ## The rules
@@ -22,7 +22,7 @@ All sizes are print mm at our 1.5x scale (a Titan is about 75 mm to the shoulder
 
 | | **H** (heavy) | **L** (light) |
 | --- | --- | --- |
-| Used at | elbow: anything that replaces a forearm | wrist and shoulder: hands, blades, launchers |
+| Used at | elbow of a heavy frame: anything that replaces a forearm | wrist and shoulder: hands, blades, launchers. Also the elbow of a slim frame (the Seer) |
 | Peg, across flats x length | 3.8 x 2.8 | 2.8 x 2.4 |
 | Socket hole, across flats x depth | 4.0 x 3.0 | 3.0 x 2.6 |
 | Collar (seat) diameter | 5.8 | 4.6 |
@@ -31,6 +31,11 @@ All sizes are print mm at our 1.5x scale (a Titan is about 75 mm to the shoulder
 | Thinnest wall, socket / peg | 0.74 / 0.35 | 0.68 / 0.35 |
 
 Clearance is 0.1 mm a side; magnet pockets are 0.05 mm over on radius and depth.
+
+A frame picks one size for its elbow, so a relic that replaces the forearm is built for its own walker anyway.
+
+Body parts that come apart but never swap (arm to torso, shin to thigh) use a hidden **S** peg on the Seer: octagon 2.0 across flats x
+1.8, 1 x 1 magnet, no collar (`seer/cut.py`).
 
 ## Frames
 
@@ -50,9 +55,7 @@ outboard is -X; on a shoulder (+Z up) outboard is +X.
 | Walker | Connector | Result |
 | --- | --- | --- |
 | Paladin | siege blade and hand at the wrist, lance at the elbow (blockout only, since dropped), Missile Rack on both shoulders | no contact with the body in any loadout tried, at 0, 30 and 60 degrees of elbow bend |
-| Seer | Hellfire Missiles on both shoulders, L | the launcher clears the Seer. The L socket is deeper than the Seer's old one, so its seat rises 1.05 mm |
-| Seer | wrist, L | not modelled. The wrist is about as wide as the collar, so it should fit |
-| Seer | elbow, H | **does not suit it**: the arm is about 3.9 mm across there and the collar is 5.8. A slim frame needs a flared elbow cup, or L at the elbow |
+| Seer | L at the elbow, the wrist and both shoulders: hand, Arc Spear, Kinetic Claws, Ignis Fatuus, Lacrimosa, Hellfire Missiles | no contact with the body in any of the five loadouts tried, at rest and at 45 to 55 degrees of elbow bend |
 
 "No contact" means no crossing surfaces between an item and the body (`run.clashes()`), with items lifted 0.03 mm so resting faces
 do not count.

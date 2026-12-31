@@ -37,14 +37,17 @@ def _bore(outer, inner):
     return loft(outer + inner)
 
 
-def socket(part, size, at=None, sleeve=None, name="socket", floor=0.6, foot=0.94):
-    """The socket fitting, seat at z=0, bored down -Z. `sleeve`: how far the housing runs below the seat."""
+def socket(part, size, at=None, sleeve=None, name="socket", floor=0.6, foot=0.94, profile=None, mats=("steel", "gold", "dark")):
+    """The socket fitting, seat at z=0, bored down -Z. `sleeve`: how far the housing runs below the seat. A faction may give the housing its
+    own outline (`profile`: radius, z from the bottom up to the mouth) and metals (housing, band, studs); the bore never changes."""
     s = SIZES[size]
     R, h = s["collar"] / 2, s["af"] / 2 + CLEAR
     mr, D = s["magnet"][0] / 2 + POCKET, depth(size)
     L = max(sleeve or 0, D + floor)
     n = 32
     out = [ngon(R * foot * 0.8, n, -L), ngon(R * foot, n, -L + 0.5), ngon(R * foot, n, -1.5), ngon(R, n, -1.15), ngon(R, n, -0.25), ngon(R - 0.25, n, 0)]
+    if profile:
+        out = [ngon(r, n, z) for r, z in profile]
 
     def octa(af, z):          # the octagon carried on 32 points, so the bore lofts cleanly from the round mouth
         a = np.arange(n) / n * TAU
@@ -53,10 +56,10 @@ def socket(part, size, at=None, sleeve=None, name="socket", floor=0.6, foot=0.94
         return np.stack([r * np.sin(a), -r * np.cos(a), np.full(n, float(z))], -1)
     bore = [octa(h + 0.22, 0), octa(h, -0.22), octa(h, -s["peg"] - GAP), ngon(mr, n, -s["peg"] - GAP), ngon(mr, n, -D)]
     at = at or (lambda VF: VF)
-    part.add(name, *at(_bore(out, bore)), "steel", bevel=0, smooth=30)
+    part.add(name, *at(_bore(out, bore)), mats[0], bevel=0, smooth=30)
     # the visible signature: a gold band under the seat with eight studs, one per index position, and a front mark
     gold = [ring(R - 0.15, R + 0.32, -1.30, -0.42)]
-    part.add(name + "_band", *at(join(*gold)), "gold", bevel=0.08)
+    part.add(name + "_band", *at(join(*gold)), mats[1], bevel=0.08)
     studs = [move(revolve([(0.20, 0), (0.20, 0.16), (0.12, 0.24)], 8), rot=(90, 0, 0), at=(0, -R - 0.26, -0.86))]
     st = []
     for k in range(8):
@@ -64,7 +67,7 @@ def socket(part, size, at=None, sleeve=None, name="socket", floor=0.6, foot=0.94
         c, q = math.cos(a), math.sin(a)
         V, F = studs[0]
         st.append((np.stack([V[:, 0] * c - V[:, 1] * q, V[:, 0] * q + V[:, 1] * c, V[:, 2]], -1), F))
-    part.add(name + "_studs", *at(join(*st)), "dark", bevel=0)
+    part.add(name + "_studs", *at(join(*st)), mats[2], bevel=0)
     part.add(name + "_magnet", *at(move(revolve([(mr - POCKET, 0), (mr - POCKET, s["magnet"][1])], 32), at=(0, 0, -D + 0.02))), "magnet", bevel=0.05)
     return L
 
@@ -79,7 +82,7 @@ def ring(r0, r1, z0, z1, n=48, c=0.14):
     return V, F
 
 
-def plug(part, size, at=None, neck=1.2, name="plug", mirror_z=False):
+def plug(part, size, at=None, neck=1.2, name="plug", mirror_z=False, mats=("steel",)):
     """The plug fitting: a flange on the seat (z=0 upwards to `neck`) and the octagon peg below it, magnet flush in its tip."""
     s = SIZES[size]
     R, h = s["collar"] / 2, s["af"] / 2
@@ -94,5 +97,5 @@ def plug(part, size, at=None, neck=1.2, name="plug", mirror_z=False):
     pocket = s["magnet"][1] + POCKET
     rings = [ngon(R * 0.92, n, neck), ngon(R, n, neck - 0.3), ngon(R, n, 0.25), ngon(R - 0.25, n, 0), octa(h, 0),
              octa(h, -L + 0.25), octa(h - 0.2, -L), ngon(mr, n, -L), ngon(mr, n, -L + pocket)]
-    part.add(name, *at(loft(rings)), "steel", bevel=0, smooth=30)
+    part.add(name, *at(loft(rings)), mats[0], bevel=0, smooth=30)
     part.add(name + "_magnet", *at(move(revolve([(mr - POCKET, 0), (mr - POCKET, s["magnet"][1])], 32), at=(0, 0, -L + 0.02))), "magnet", bevel=0.05)

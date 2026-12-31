@@ -447,7 +447,7 @@
       }
     },
     "reliquary/striker": {
-      "$comment": "Joints (mm, left side) measured from the composite Seer (assets/blender/parts/composite/seer.py, MODEL=seer). The right arm is the left one mirrored (2026-11-02), so it has no joints of its own. mount_armLeft_0 is the left fist's grip (the arc spear and claws now plug into the wrist socket instead: fit.hardpoints wrist-socket); the right one is its mirror. The elbow is bent 25 degrees forward (seer_elbow.py, 2026-11-02): the wrist and the grip mounts are the turned ones. scripts/publish-composite.mjs seer writes these onto the frame.",
+      "$comment": "Joints (mm, left side) measured from the composite Seer (assets/blender/parts/composite/seer.py, MODEL=seer). The right arm is the left one mirrored (2026-11-02), so it has no joints of its own. mount_armLeft_0 is the left fist's grip (the arc spear and claws now plug into the wrist socket instead: fit.hardpoints wrist-socket); the right one is its mirror. The elbow and the wrist are the refined Seer's (assets/blender/parts/seer/pose.py, 2026-12-31), forearm at its 25 degree rest bend. scripts/publish-knight.mjs DIR seer writes them onto the frame.",
       "joints": {
         "pelvis": [
           0.0,
@@ -480,14 +480,14 @@
           32.623
         ],
         "elbow": [
-          7.611,
-          3.909,
-          24.189
+          7.0,
+          4.4,
+          26.933
         ],
         "wrist": [
-          9.874,
-          -1.794,
-          17.314
+          9.347,
+          -2.741,
+          18.186
         ],
         "hip": [
           2.983,
@@ -1114,9 +1114,9 @@
       "shoulder-sockets": {
         "joint": "shoulder",
         "offset": [
-          0.03955,
-          0.0537,
-          0.02714
+          0.03766,
+          0.07489,
+          0.02903
         ],
         "side": "pair",
         "pair": true
@@ -1588,6 +1588,16 @@
         ]
       },
       "dies-irae": {
+        "arm": [
+          "forearm-gun"
+        ]
+      },
+      "ignis-fatuus": {
+        "arm": [
+          "forearm-gun"
+        ]
+      },
+      "lacrimosa": {
         "arm": [
           "forearm-gun"
         ]
